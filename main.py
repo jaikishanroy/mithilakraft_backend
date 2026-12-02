@@ -646,8 +646,14 @@ def products_by_category(name: str, db: Session = Depends(get_db)):
 
 
 @app.get("/all_cat", response_model=list[CategoryOut])
-def list_categories(db: Session = Depends(get_db)):
-    return db.query(Category).all()
+def list_categories(show_on_homepage: bool = False, db: Session = Depends(get_db)):
+    query = db.query(Category)
+    if show_on_homepage:
+        query = query.filter(
+            Category.status.is_(True),
+            Category.show_on_homepage.is_(True),
+        )
+    return query.order_by(Category.id.asc()).all()
 
 
 @app.post("/all_cat", response_model=CategoryOut)
@@ -1193,12 +1199,18 @@ async def save_admin_resource(resource: str, request: Request, db: Session = Dep
 
     elif resource == "category":
         category = db.query(Category).filter(Category.id == int(resource_id)).first() if resource_id else None
+        image_field = form.get("image")
+        image_path = category.image if category else None
+        if image_field and getattr(image_field, "filename", None):
+            image_path = save_upload(image_field, "category")
         payload = {
             "name": (form.get("name") or "").strip(),
             "description": form.get("description") or None,
             "slug": (form.get("slug") or "").strip(),
             "parent_id": int(form.get("parent_id")) if (form.get("parent_id") not in (None, "")) else None,
             "status": form.get("status") == "on",
+            "image": image_path,
+            "show_on_homepage": form.get("show_on_homepage") == "on",
         }
         if not payload["name"] or not payload["slug"]:
             raise HTTPException(status_code=400, detail="Category name and slug are required")

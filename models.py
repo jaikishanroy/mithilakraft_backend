@@ -26,6 +26,8 @@ class Category(Base):
     slug = Column(String(255), unique=True, nullable=False)
     parent_id = Column(Integer, nullable=True)
     status = Column(Boolean, default=True, nullable=False)
+    image = Column(String(500), nullable=True)
+    show_on_homepage = Column(Boolean, default=False, server_default="0", nullable=False)
 
     products = relationship("Product", back_populates="category")
 

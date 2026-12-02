@@ -37,6 +37,8 @@ class CategoryCreate(BaseModel):
     slug: str
     parent_id: Optional[int] = None
     status: bool = True
+    image: Optional[str] = None
+    show_on_homepage: bool = False
 
 
 class CategoryOut(BaseModel):
@@ -46,6 +48,8 @@ class CategoryOut(BaseModel):
     slug: str
     parent_id: Optional[int] = None
     status: bool
+    image: Optional[str] = None
+    show_on_homepage: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

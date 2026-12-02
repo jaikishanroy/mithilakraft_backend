@@ -149,7 +149,7 @@
           <button type="submit" class="secondary-btn">Search</button>
         </form>
       </div>
-      <form action="/admin/save/category" method="post" class="admin-form">
+      <form action="/admin/save/category" method="post" enctype="multipart/form-data" class="admin-form">
         <input type="hidden" name="resource_id" value="{{ selected_items.get('category').id if selected_items.get('category') else '' }}">
         <div class="form-grid">
           <label>Name
@@ -165,7 +165,19 @@
             <input type="checkbox" name="status" {% if not selected_items.get('category') or selected_items.get('category').status %}checked{% endif %}>
             Active
           </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="show_on_homepage" {% if selected_items.get('category') and selected_items.get('category').show_on_homepage %}checked{% endif %}>
+            Show on homepage
+          </label>
+          <label>Category Image
+            <input type="file" name="image" accept="image/*">
+          </label>
         </div>
+        {% if selected_items.get('category') and selected_items.get('category').image %}
+          <div style="margin-top:12px;">
+            <img src="{{ selected_items.get('category').image }}" alt="{{ selected_items.get('category').name }}" style="width:120px;height:90px;object-fit:cover;border-radius:8px;">
+          </div>
+        {% endif %}
         <div class="form-grid" style="margin-top:12px;">
           <label style="grid-column:1/-1;">Description
             <textarea name="description">{{ selected_items.get('category').description if selected_items.get('category') else '' }}</textarea>
@@ -181,15 +193,23 @@
       <div class="table-wrapper">
         <table>
           <thead>
-            <tr><th>ID</th><th>Name</th><th>Slug</th><th>Status</th><th>Actions</th></tr>
+            <tr><th>ID</th><th>Image</th><th>Name</th><th>Slug</th><th>Status</th><th>Homepage</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {% for category in categories %}
               <tr>
                 <td>{{ category.id }}</td>
+                <td>
+                  {% if category.image %}
+                    <img src="{{ category.image }}" alt="{{ category.name }}" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
                 <td>{{ category.name }}</td>
                 <td>{{ category.slug }}</td>
                 <td>{{ 'Active' if category.status else 'Inactive' }}</td>
+                <td>{{ 'Shown' if category.show_on_homepage else 'Hidden' }}</td>
                 <td class="action-links">
                   <a href="/dashboard/categories?edit=category&id={{ category.id }}#categories">Edit</a>
                   <form class="inline-form" action="/admin/delete/category/{{ category.id }}" method="post">
