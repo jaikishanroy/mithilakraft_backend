@@ -1,0 +1,3 @@
+ALTER TABLE products
+  ADD COLUMN colors TEXT NULL,
+  ADD COLUMN sizes TEXT NULL;
