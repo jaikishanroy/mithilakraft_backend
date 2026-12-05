@@ -56,7 +56,7 @@
         <span class="value">{{ products|length }}</span>
       </div>
       <div class="stat-card">
-        <span class="label">Contacts</span>
+        <span class="label">Enquiry</span>
         <span class="value">{{ contacts|length }}</span>
       </div>
       <div class="stat-card">
@@ -193,7 +193,7 @@
       <div class="table-wrapper">
         <table>
           <thead>
-            <tr><th>ID</th><th>Image</th><th>Name</th><th>Slug</th><th>Status</th><th>Homepage</th><th>Actions</th></tr>
+            <tr><th>ID</th><th>Image</th><th>Name</th><th>Slug</th><th>Status</th><th>Show on Homepage</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {% for category in categories %}
@@ -396,7 +396,7 @@
       <div class="table-wrapper">
         <table>
           <thead>
-            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Enquiry</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {% for contact in contacts %}
@@ -405,6 +405,7 @@
                 <td>{{ contact.name }}</td>
                 <td>{{ contact.email }}</td>
                 <td>{{ contact.phone }}</td>
+                <td>{{ contact.query }}</td>
                 <td class="action-links">
                   <a href="/dashboard/contacts?edit=contact&id={{ contact.id }}#contacts">Edit</a>
                   <form class="inline-form" action="/admin/delete/contact/{{ contact.id }}" method="post">
