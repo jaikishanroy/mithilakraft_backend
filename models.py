@@ -48,6 +48,8 @@ class Product(Base):
     material = Column(String(255), nullable=True)
     weight = Column(String(255), nullable=True)
     chain_length = Column(String(255), nullable=True)
+    colors = Column(Text, nullable=True)
+    sizes = Column(Text, nullable=True)
     instagram_link = Column(String(1000), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

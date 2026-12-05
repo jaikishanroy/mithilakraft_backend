@@ -77,6 +77,8 @@ class ProductCreate(BaseModel):
     material: Optional[str] = None
     weight: Optional[str] = None
     chain_length: Optional[str] = None
+    colors: List[str] = Field(default_factory=list)
+    sizes: List[str] = Field(default_factory=list)
     instagram_link: Optional[str] = None
 
 
@@ -94,9 +96,12 @@ class ProductOut(BaseModel):
     material: Optional[str] = None
     weight: Optional[str] = None
     chain_length: Optional[str] = None
+    colors: List[str] = Field(default_factory=list)
+    sizes: List[str] = Field(default_factory=list)
     instagram_link: Optional[str] = None
     category_name: Optional[str] = None
     images: List[ProductImageOut] = Field(default_factory=list)
+    created_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 

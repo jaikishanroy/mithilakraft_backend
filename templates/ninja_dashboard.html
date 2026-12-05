@@ -280,6 +280,12 @@
           <label>Chain Length
             <input type="text" name="chain_length" value="{{ selected_items.get('product').chain_length if selected_items.get('product') else '' }}">
           </label>
+          <label>Colors (comma separated)
+            <input type="text" name="colors" value="{{ selected_items.get('product').colors if selected_items.get('product') else '' }}">
+          </label>
+          <label>Sizes (comma separated)
+            <input type="text" name="sizes" value="{{ selected_items.get('product').sizes if selected_items.get('product') else '' }}">
+          </label>
         </div>
         <div class="form-grid" style="margin-top:12px;">
           <label style="grid-column:1/-1;">Description

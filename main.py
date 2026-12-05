@@ -342,7 +342,14 @@ def build_product_response(product: Product, db: Session) -> ProductOut:
         sku=product.sku,
         category_id=product.category_id,
         status=bool(product.status),
+        is_new_arrival=bool(product.is_new_arrival),
         cat_image=prepend_base_url(product.cat_image, base_url),
+        featured_image=prepend_base_url(product.featured_image, base_url),
+        material=product.material,
+        weight=product.weight,
+        chain_length=product.chain_length,
+        colors=parse_new_arrival_sizes(product.colors),
+        sizes=parse_new_arrival_sizes(product.sizes),
         instagram_link=product.instagram_link,
         category_name=category.name if category else None,
         images=[
@@ -355,6 +362,7 @@ def build_product_response(product: Product, db: Session) -> ProductOut:
             }
             for img in images
         ],
+        created_at=product.created_at,
     )
 
 
@@ -431,8 +439,15 @@ def create_product(
     sku: str = Form(...),
     category_id: int = Form(...),
     status: bool = Form(True),
+    is_new_arrival: bool = Form(False),
+    material: str | None = Form(None),
+    weight: str | None = Form(None),
+    chain_length: str | None = Form(None),
+    colors: str | None = Form(None),
+    sizes: str | None = Form(None),
     instagram_link: str | None = Form(None),
     cat_image: UploadFile | None = File(None),
+    featured_image: UploadFile | None = File(None),
     images: List[UploadFile] = File(default=[]),
     db: Session = Depends(get_db),
 ):
@@ -448,8 +463,15 @@ def create_product(
         sku=sku,
         category_id=category_id,
         status=status,
+        is_new_arrival=is_new_arrival,
+        material=material,
+        weight=weight,
+        chain_length=chain_length,
+        colors=", ".join(parse_new_arrival_sizes(colors)),
+        sizes=", ".join(parse_new_arrival_sizes(sizes)),
         instagram_link=instagram_link,
         cat_image=cat_image_path,
+        featured_image=save_upload(featured_image, "image") if featured_image and getattr(featured_image, "filename", None) else "",
     )
     db.add(product)
     db.commit()
@@ -1236,6 +1258,13 @@ async def save_admin_resource(resource: str, request: Request, db: Session = Dep
         elif isinstance(cat_image_field, str):
             saved_cat_image = (cat_image_field or "").strip() or saved_cat_image
 
+        featured_image_field = form.get("featured_image")
+        saved_featured_image = product.featured_image if product and product.featured_image else ""
+        if featured_image_field and getattr(featured_image_field, "filename", None):
+            saved_featured_image = save_upload(featured_image_field, "image")
+        elif isinstance(featured_image_field, str):
+            saved_featured_image = (featured_image_field or "").strip() or saved_featured_image
+
         payload = {
             "name": (form.get("name") or "").strip(),
             "price": float(price_value),
@@ -1243,8 +1272,15 @@ async def save_admin_resource(resource: str, request: Request, db: Session = Dep
             "sku": (form.get("sku") or "").strip(),
             "category_id": int(category_id),
             "status": form.get("status") == "on",
+            "is_new_arrival": form.get("is_new_arrival") == "on",
             "instagram_link": form.get("instagram_link") or None,
             "cat_image": saved_cat_image,
+            "featured_image": saved_featured_image,
+            "material": (form.get("material") or "").strip() or None,
+            "weight": (form.get("weight") or "").strip() or None,
+            "chain_length": (form.get("chain_length") or "").strip() or None,
+            "colors": ", ".join(parse_new_arrival_sizes(form.get("colors"))),
+            "sizes": ", ".join(parse_new_arrival_sizes(form.get("sizes"))),
         }
         if product is None:
             product = Product(**payload)
